@@ -1,0 +1,43 @@
+{
+"name": "UltimaHUB",
+"productName": "UltimaHUB",
+"version": "1.0.2",
+"description": "UltimaHUB",
+"author": "Brian S.",
+"main": "main.js",
+"scripts": {
+"start": "electron .",
+"build": "electron-builder",
+"dist:win": "electron-builder --win",
+"publish": "electron-builder --publish always"
+},
+"repository": {
+"type": "git",
+"url": "https://github.com/ultima-hub/UltimaHUB.git"
+},
+"build": {
+"appId": "com.ultimahub.app",
+"publish": [
+{
+"provider": "github",
+"owner": "ultima-hub",
+"repo": "UltimaHUB"
+}
+],
+"win": {
+"icon": "build/icon.ico",
+"target": "nsis"
+},
+"nsis": {
+"oneClick": false,
+"allowToChangeInstallationDirectory": true
+}
+},
+"dependencies": {
+"electron-updater": "^6.1.7"
+},
+"devDependencies": {
+"electron": "39.2.7",
+"electron-builder": "^26.0.12"
+}
+}

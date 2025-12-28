@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="author" content="Brian S.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://icons.getbootstrap.com/assets/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<style>
+body{margin:0;font-family:sans-serif;-webkit-text-stroke:0.4px!important;letter-spacing:.04em!important;background:#fff}
+.titlebar{height:32px;display:flex;align-items:center;justify-content:flex-start;position:fixed;top:2px;left:0;right:0;background:#fff;z-index:10000;border-bottom:0px solid #eee;box-shadow:-2px 5px 10px 0px rgba(0, 0, 0, 0.05)}
+.titlebar .controls{position:absolute;right:8px;top:0;bottom:0;display:flex;gap:6px;align-items:center;}
+.controls button{border:0;background:none;padding:6px 8px;cursor:pointer;letter-spacing:.5px!important;}
+#refreshBtn{margin-left:0px;border:0px solid transparent;background:none;padding:6px 6px;cursor:pointer;border-radius:6px;letter-spacing:.04em!important;-webkit-app-region:no-drag}
+#backBtn{margin-left:0px;border:0px solid transparent;background:none;padding:6px 6px;cursor:pointer;border-radius:6px;letter-spacing:.04em!important;-webkit-app-region:no-drag}
+#backBtn[disabled]{opacity:.4;cursor:not-allowed}
+.nav{position:fixed;top:36px;bottom:0;left:0;width:40px;background:#fff;border-right:0px solid #e6ecf0;z-index:9999;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-app-region:no-drag;box-shadow:-2px 5px 10px 0px rgba(0, 0, 0, 0)}
+.nav-main{display:flex;flex-direction:column;gap:2px;width:100%;align-items:center}
+.dropdown{width:100%;display:flex;justify-content:center;position:relative}
+.nav-icon-btn{width:40px;height:40px;border-radius:999px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.nav-icon-btn i{font-size:14px;color:#0c1014;-webkit-text-stroke:0.4px!important}
+.nav-icon-btn:hover{background:transparent;}
+.nav-icon-btn.active-main i{color:#0013cd;}
+.nav-icon-btn[data-tip]:hover::before{content:"";position:absolute;left:36px;top:50%;letter-spacing:.015em;margin-top:-5px;border-width:5px;border-style:solid;border-color:transparent;z-index:20000}
+.nav-icon-btn[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:46px;top:50%;transform:translateY(-50%);background:#0c1014;color:#fff!important;font-size:11px!important;letter-spacing:.02em!important;line-height:1;padding:5px 8px;border-radius:5px;white-space:nowrap;pointer-events:none;z-index:20001}
+.submenu{position:fixed;min-width:auto;background:#fff;border-radius:8px;padding:0px 0;box-shadow:rgba(15,20,25,0.1) 0 0 18px 0;border:0px solid #e6ecf0;display:none;z-index:10001}
+.submenu.open{display:block}
+.submenu button{color:#0c1014;display:block;width:100%;text-align:left;padding:10px 16px 10px 10px!important;border-radius:6px;border:1px solid #fff!important;background:none;cursor:pointer;font-size:12px;letter-spacing:.03em!important;margin-left:0px;margin-right:0px;}
+.submenu button:hover{background:#0c1014;color:#fff;border-radius:2px;}
+.submenu button.active{background:#0c1014;color:#fff;border-radius:2px;}
+.subitem{position:relative;padding:8px 16px;color:#0c1014;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:12px;border-radius:8px!important;-webkit-text-stroke:0.4px!important;letter-spacing:.025em!important;min-width:80px;}
+.subitem:hover{background:#0c1014;color:#fff;border-radius:2px!important;}
+.has-child>i{font-size:9px}
+.submenu.nested{position:absolute;top:0;left:100%;border:1px solid #fff!important;background:#fff;border-radius:8px!important;min-width:100px;display:none;z-index:10002;border:0!important}
+.subitem:hover .submenu.nested{display:block}
+.submenu.nested button{width:100%;padding:8px 16px;color:#0c1014;text-align:left;border-radius:8px;font-size:12px;letter-spacing:.02em!important;-webkit-text-stroke:0.3px!important}
+.submenu.nested button:hover i{color:#fff!important;}
+.submenu.nested button:hover{background:#0c1014;color:#fff;border-radius:2px;}
+hr.custom-hr{border:none;height:1px;background-color:#0c1014;width:50%;margin:10px auto}
+hr.custom-hr-v{border:none;height:15px;background-color:#0c1014;width:0.2%;margin:10px 20px}
+#container{position:absolute;top:32px;left:40px;right:0;bottom:0;overflow:hidden;background:#fff}
+webview{position:absolute;inset:0;border:none;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .12s linear}
+webview.visible{visibility:visible;opacity:1;pointer-events:auto}
+#note-drawer{position:fixed;right:-650px;top:34px;bottom:0;width:600px;background:#fff;box-shadow:-2px 0 10px rgb(0 0 0 0);z-index:20002;transition:right 0.3s ease;display:flex;flex-direction:column;padding:0;border-left:0 solid #eee}
+#note-drawer.open{right:0}
+.note-header{padding:10px 10px 10px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #0c1014;background:#0c1014;color:#fff}
+.note-header h3{margin:0;font-size:13px;color:#fff;text-transform:uppercase}
+#trading-note{flex:1;border:none;padding:15px;font-family:Helvetica Neue;font-size:14px;color:#0c1014;line-height:1.5;resize:none;outline:none;background:#fff;overflow-y:auto;word-wrap:break-word;overflow-x:hidden}
+#trading-note img{display:block;width:250px;height:auto;margin:10px 0;cursor:zoom-in;transition:width 0.2s ease;border:1px solid #ebe7ef;border-radius:6px}
+#trading-note img.expanded{width:400px;cursor:zoom-out}
+#trading-note:empty:before{content:attr(placeholder);color:#999}
+.socials{position:fixed;bottom:50px;display:flex;align-items:center}
+.social-link{color:#0c1014;display:flex;align-items:center;cursor:pointer;text-decoration:none;margin-right:12px}
+.imgsocial-link{width:60px;height:60px;}
+#cp-splash{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:20000;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 0s ease-in-out}
+#cp-splash.show{opacity:1;visibility:visible}
+#cp-splash svg{width:min(70vw,600px);height:auto;display:block}
+#cp-splash text.logo{font-family:sans-serif!important;font-weight:600;fill:#fff;stroke:#fff;stroke-width:0;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:800;stroke-dashoffset:800;animation:draw 6s ease forwards;letter-spacing:0em!important;}
+#cp-splash tspan.hub{fill:#000;font-weight:900;stroke-width:2.4;animation:fillhub 1s ease forwards;animation-delay:2s;}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillhub{to{fill:#fff;stroke:#fff;stroke-width:2.4}}
+.rss-popup{position:fixed;left:50px;bottom:80px;width:300px;height:400px;background:#fff;box-shadow:rgb(15 20 25 / .1) 0 0 18px 0;border-radius:10px;display:none!important;flex-direction:column;z-index:20000;pointer-events:auto;letter-spacing:.02em!important;-webkit-text-stroke:0.5px!important;font-family:Arial!important}
+.rss-popup.show{display:flex!important}
+.rss-popup::after{content:"";position:absolute;top:0;bottom:0;left:-20px;width:20px;background:#fff0}
+.rss-header{padding:10px 15px;background:#0c1014;color:#fff;font-size:14px;display:flex;justify-content:space-between;align-items:center;border-radius:10px 10px 0 0}
+.rss-tabs{display:flex;background:#f5f8fc;border-bottom:0 solid #eee;padding:0 5px;overflow-x:auto}
+.rss-tab{padding:8px 12px;font-size:11px;cursor:pointer;color:#000;white-space:nowrap;border-bottom:2px solid #fff0}
+.rss-tab.active{color:#0c1014;border-bottom:2px solid #000;font-weight:400}
+.rss-content{flex:1;overflow-y:auto}
+.rss-item{padding:10px 15px;border-bottom:1px solid #f1f5f9}
+.rss-item a{font-family:sans-serif!important;text-decoration:none;color:#0c1014;font-size:12px;font-weight:400;display:block;line-height:1.3;letter-spacing:.03em!important;}
+.rss-date{font-size:10px;font-family:sans-serif!important;color:#555;margin-top:7px}
+.scale-icon {transition:transform 0.2s ease;}
+.scale-icon:hover {transform:scale(1.1);}
+.animated-scale-icon {font-size:13px;animation:pulse-scale 0.2s infinite;}
+@keyframes pulse-scale {0% {transform: scale(1);}50% {transform: scale(1.1);}100% {transform: scale(1);}}
+.item__values{font-family:sans-serif!important;-webkit-text-stroke:0.3px!important;letter-spacing:.02em!important;font-weight:400!important;font-style:normal!important;}
+#update-notification {
+position: fixed;
+bottom: 20px;
+left: 20px;
+width: 250px;
+padding: 15px;
+background: #222;
+color: #fff;
+border-radius: 8px;
+display: none;
+z-index: 20000;
+font-family: sans-serif;
+box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+#update-progress-bar {
+width: 100%;
+background: #444;
+height: 6px;
+border-radius: 3px;
+margin-top: 10px;
+overflow: hidden;
+display: none;
+}
+#update-progress-fill {
+width: 0%;
+height: 100%;
+background: #00c853;
+transition: width 0.3s ease;
+}
+#restart-btn {
+margin-top: 10px;
+background: #00c853;
+color: white;
+border: none;
+padding: 8px 15px;
+border-radius: 4px;
+cursor: pointer;
+width: 100%;
+display: none;
+font-weight: bold;
+}
+::-webkit-scrollbar{width:8px!important;height:14px!important;}
+::-webkit-scrollbar-thumb{background-color:#000!important;border-radius:6px!important;}
+</style>
+</head>
+
+<body>
+<div id="cp-splash">
+<svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid meet">
+<text class="logo" x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-size="58">
+<tspan x="50%" dy="0em" class="hub" style="letter-spacing:-.01em;">UltimaHUB</tspan>
+</text></svg></div>
+
+<div class="titlebar">
+<button id="backBtn" class="nav-icon-btn main-btn scale-icon" title="Back" style="margin-top:0px;" data-tip-en="Back 🔙" data-tip-zh="返回"><i class="bi bi-chevron-left scale-icon" style="font-size:15px;margin-left:0px;"></i></button>
+<button id="refreshBtn" class="nav-icon-btn main-btn scale-icon" onclick="refreshCurrent()" style="margin-top:0px;" data-tip-en="Refresh" data-tip-zh="刷新"><i class="bi bi-arrow-clockwise scale-icon" style="font-size:15px;margin-left:3px;"></i></button>  
+<span id="pageTitle" style="color:#fff!important;background:#000!important;margin-left:15px;font-size:11px;-webkit-text-stroke:0.4px!important;letter-spacing:.02em!important;padding:3px 5px;border:0px solid #000;margin-top:0px;border-radius:4px;line-height:1.5;"></span>
+
+<div style="position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;">
+<img src="https://cashbackfx.online/cbup/ultimahublogo.png" height="20" style="padding-right:6px;"/>
+<span id="version-display" style="color:#111;font-size:10px;font-weight:400;font-family:sans-serif;margin-top:5px;">v...</span>
+</div>
+
+<div id="update-notification">
+<div id="update-message">New version found...</div>
+<div id="update-progress-bar"><div id="update-progress-fill"></div></div>
+<button id="restart-btn" onclick="window.electronAPI.restartApp()">Restart to Update</button>
+</div>
+
+<div class="controls">
+<button type="button" class="nav-icon-btn main-btn scale-icon" style="font-size:16px;-webkit-text-stroke:0.5px!important;margin-left:10px;-webkit-text-stroke:0.5px!important;" data-tip-en="Screenshot" data-tip-zh="截图" onclick="api('screenshot')"><i class="bi bi-camera scale-icon" style="font-size:16px;"></i></button>
+<button type="button" class="nav-icon-btn main-btn scale-icon" style="font-size:12px;-webkit-text-stroke:0.5px!important;margin-left:10px;-webkit-text-stroke:0.5px!important;cursor:zoom-out;" data-tip-en="Zoom Out" data-tip-zh="缩小页面" onclick="zoomOut()"><i class="bi bi-zoom-out scale-icon"></i></button>
+<button type="button" class="nav-icon-btn main-btn scale-icon" style="font-size:12px;-webkit-text-stroke:0.5px!important;margin-left:10px;-webkit-text-stroke:0.5px!important;cursor:zoom-in;" data-tip-en="Zoom In" data-tip-zh="增大页面" onclick="zoomIn()"><i class="bi bi-zoom-in scale-icon"></i></button>
+<button class="nav-icon-btn main-btn scale-icon" style="font-size:12px;-webkit-text-stroke:0.5px!important;margin-left:10px;-webkit-text-stroke:0.5px!important;" data-tip-en="Feedback" data-tip-zh="反馈" onclick="sendMail()"><i class="bi bi-send scale-icon" style="font-size:13px;color:#000;-webkit-text-stroke:0.2px!important;"></i></button>
+<button id="langToggle" class="nav-icon-btn main-btn scale-icon" style="font-size:14px;-webkit-text-stroke:0.3px!important;margin-left:10px;" data-tip-en="中文" data-tip-zh="English"><i class="bi bi-translate scale-icon"></i></button>
+<button type="button" class="nav-icon-btn main-btn scale-icon" style="font-size:12px;-webkit-text-stroke:0.5px!important;margin-left:10px;-webkit-text-stroke:0.5px!important;" data-tip-en="Notes" data-tip-zh="笔记" onclick="toggleNote()"><i class="bi bi-pencil-fill scale-icon" style="font-size:13px;"></i></button>
+
+<hr class="custom-hr-v">
+
+<button class="main-btn" style="font-size:12px;-webkit-text-stroke:0.6px!important;" onclick="api('minimize')"><i class="bi bi-dash-lg scale-icon"></i></button>
+<button class="main-btn" style="font-size:10px;-webkit-text-stroke:0.6px!important;margin-left:10px;" onclick="api('maximize')"><i class="bi bi-fullscreen scale-icon"></i></button>
+<button class="main-btn" style="font-size:13px;-webkit-text-stroke:0.6px!important;margin-left:10px;" onclick="api('close')"><i class="bi bi-power scale-icon"></i></button>
+</div></div>
+
+<div class="nav" id="nav"><div class="nav-main">
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Ultima" data-tip-zh="Ultima"><i class="bi bi-house scale-icon" style="font-size:16px!important;"></i></button>
+<div class="submenu">
+<button data-tab="home" data-label-en="Home" data-label-zh="官网主页"></button>
+<button data-tab="announcement" data-label-en="Announcement" data-label-zh="平台公告"></button>
+<button data-tab="news" data-label-en="News" data-label-zh="平台动态"></button>
+</div></div>
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="LeaderBoard" data-tip-zh="排行榜" data-direct-tab="leaderboard"><i class="bi bi-trophy scale-icon"></i></button>
+<div class="submenu"></div>
+</div>
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Promotion" data-tip-zh="优惠" data-direct-tab="promotion"><i class="bi bi-gift-fill scale-icon"></i></button>
+<div class="submenu"></div>
+</div>
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Resources" data-tip-zh="资源"><i class="bi bi-puzzle scale-icon" style="font-size:18px;-webkit-text-stroke:0.2px!important"></i></button>
+<div class="submenu">
+<button data-tab="markets" data-label-en="Markets" data-label-zh="市场行情"></button>
+<button data-tab="notional" data-label-en="Notional Value" data-label-zh="名义价值"></button>
+</div></div>
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Download" data-tip-zh="下载"><i class="bi bi-download scale-icon" style="-webkit-text-stroke:0.6px!important;font-size:14px;margin-top:0px;"></i></button>
+<div class="submenu" role="menu">
+<div class="subitem has-child"> APP <i class="bi bi-chevron-right"></i>
+<div class="submenu nested">
+<button data-tab="appapk">APK</button>
+<button data-tab="appgoogleplay">GooglePlay</button>
+<button data-tab="appios">iOS</button>
+</div></div>
+
+<div class="subitem has-child">MT4 <i class="bi bi-chevron-right"></i>
+<div class="submenu nested">
+<button data-tab="mt4apk">APK</button>
+<button data-tab="mt4googleplay">GooglePlay</button>
+<button data-tab="mt4ios">iOS</button>
+<button data-tab="mt4mac">macOS</button>
+<button data-tab="mt4win">Windows</button>
+</div></div>
+
+<div class="subitem has-child">MT5 <i class="bi bi-chevron-right"></i>
+<div class="submenu nested">
+<button data-tab="mt5apk">APK</button>
+<button data-tab="mt5googleplay">GooglePlay</button>
+<button data-tab="mt5ios">iOS</button>
+<button data-tab="mt5mac">macOS</button>
+<button data-tab="mt5win">Windows</button>
+</div></div></div></div>
+
+<hr class="custom-hr">
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Open Account" data-tip-zh="开设帐户"><i class="bi bi-person-add scale-icon" style="font-size:17px!important;"></i></button>
+<div class="submenu">
+<button data-tab="openliveaccount" data-label-en="Open LIVE Account" data-label-zh="开设真实帐户"></button>
+<button data-tab="opendemoaccount" data-label-en="Open DEMO Account" data-label-zh="开设模拟帐户"></button>
+</div></div>
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Login" data-tip-zh="登录"><i class="bi bi-lock-fill scale-icon" style="font-size:16px;"></i></button>
+<div class="submenu">
+<button data-tab="cp" data-label-en="Client Portal" data-label-zh="客户中心"></button>
+<button data-tab="umsocial" data-label-en="UMSOCIAL" data-label-zh="UMSOCIAL 跟单"></button>
+<button data-tab="pammmgr" data-label-en="PAMM Manager" data-label-zh="PAMM 经理人"></button>
+<button data-tab="pamminv" data-label-en="PAMM Investor" data-label-zh="PAMM 投资者"></button>
+</div></div>
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="MT4/5 WebTrader" data-tip-zh="MT4/5 网页版"><i class="bi bi-window-fullscreen scale-icon"></i></button>
+<div class="submenu">
+<button data-tab="mt4live" data-label-en="MT4 • LIVE" data-label-zh="MT4 • 真实"></button>
+<button data-tab="mt5demo" data-label-en="MT5 • DEMO" data-label-zh="MT5 • 模拟"></button>
+<button data-tab="mt5live" data-label-en="MT5 • LIVE" data-label-zh="MT5 • 真实"></button>
+</div></div>
+
+<hr class="custom-hr">
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Community" data-tip-zh="关注我们"><i class="bi bi-share-fill scale-icon" style="font-size:12px;"></i></button>
+<div class="submenu">
+<button data-tab="discord"><i class="bi bi-discord"></i></button>
+<button data-tab="fb"><i class="bi bi-facebook"></i></button>
+<button data-tab="ig" role="menuitem"><i class="bi bi-instagram"></i></button>
+<button data-tab="linkedin" role="menuitem"><i class="bi bi-linkedin"></i></button>
+<button data-tab="tiktok" role="menuitem"><i class="bi bi-tiktok"></i></button>
+<button data-tab="twitter" role="menuitem"><i class="bi bi-twitter-x"></i></button>
+<button data-tab="weixin" role="menuitem"><i class="bi bi-wechat"></i></button>
+<button data-tab="yt" role="menuitem"><i class="bi bi-youtube"></i></button>
+</div></div>
+
+<div class="dropdown" style="margin-top: auto;">
+<button type="button" class="nav-icon-btn scale-icon" data-tip-en="News Feed" data-tip-zh="实时消息" id="rssBtn"><i class="bi bi-rss-fill scale-icon" style="color:#000;"></i></button>
+<div class="rss-popup" id="rssPopup">
+<div class="rss-header"><span id="rssTitle">Market News</span><span id="rssLoading" style="display:none;"><i class="fa fa-spinner fa-refresh"></i></span></div>
+<div class="rss-content" id="rssContent"></div>
+</div></div>
+
+<div class="dropdown">
+<button type="button" class="nav-icon-btn main-btn scale-icon" data-tip-en="Economic Calendar" data-tip-zh="财经日历" data-direct-tab="calendar"><i class="bi bi-calendar-date scale-icon" style="font-size:14px;"></i></button>
+<div class="submenu"></div>
+</div>
+
+<div class="rss-popup" id="rssPopup">
+<div class="rss-header"><span id="rssTitle">Market News</span><div>
+<span id="rssLoading" style="display:none;margin-right:10px;"></span>
+</div></div>
+<div class="rss-tabs" id="rssTabs"></div>
+<div class="rss-content" id="rssContent"></div>
+</div></div>
+</div></div>
+
+<div id="container"></div>
+
+<div id="note-drawer">
+<div class="note-header">
+<h3>Trading Notes</h3>
+<button onclick="toggleNote()" style="border:0; background:none; cursor:pointer; color:#fff;">✕</button>
+</div>
+<div id="trading-note" contenteditable="true" placeholder="Paste images or write strategy here."></div>
+</div>
+
+<script>
+function api(action){ window.electronAPI.windowAction(action); }
+const SHARED = 'persist:ultimahub-session';
+const CHROME_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/127.0.0.0 Safari/537.36';
+let currentLang = 'en';
+const TABS = {
+openliveaccount:{partition:SHARED,titles:{en:'Open LIVE Account',cn:'开设真实帐户'},urls:{en:'https://umhub.live/openaccounten',cn:'https://umhub.live/openaccountcn'}},
+opendemoaccount:{partition:SHARED,titles:{en:'Open DEMO Account',cn:'开设模拟帐户'},urls:{en:'https://umhub.live/demoen',cn:'https://umhub.live/democn'}},
+home:{partition:SHARED,titles:{en:'Home',cn:'官网主页'},urls:{en:'https://umhub.live/umen',cn:'https://umhub.live/umcn'}},
+announcement:{partition:SHARED,titles:{en:'Announcement',cn:'平台公告'},urls:{en:'https://umhub.live/announcementen',cn:'https://umhub.live/announcementcn'}},
+news:{partition:SHARED,titles:{en:'News',cn:'平台动态'},urls:{en:'https://umhub.live/newsen',cn:'https://umhub.live/newscn'}},
+leaderboard:{partition:'persist:ratings-leader',userAgent:CHROME_UA,titles:{en:'LeaderBoard',cn:'排行榜'},urls:{en:'https://umhub.live/leaderboarden',cn:'https://umhub.live/leaderboardcn'}},
+promotion:{partition:SHARED,titles:{en:'Promotion',cn:'优惠活动'},urls:{en:'https://umhub.live/promoen',cn:'https://umhub.live/promocn'}},
+cp:{partition:'persist:ultimahub-session',userAgent:CHROME_UA,titles:{en:'Client Portal',cn:'客户中心'},urls:{en:'https://umhub.live/cpen',cn:'https://umhub.live/cpcn'}},
+pammmgr:{partition:SHARED,userAgent:CHROME_UA,titles:{en:'PAMM Manager',cn:'PAMM 经理人'},urls:{en:'https://umhub.live/pammmgren',cn:'https://umhub.live/pammmgrcn'}},
+pamminv:{partition:SHARED,userAgent:CHROME_UA,titles:{en:'PAMM Investor',cn:'PAMM 投资者'},urls:{en:'https://umhub.live/pamminven',cn:'https://umhub.live/pamminvcn'}},
+umsocial:{partition:'persist:ratings-master',userAgent:CHROME_UA,titles:{en:'UMSOCIAL',cn:'UMSOCIAL 跟单'},urls:{en:'https://umhub.live/umsen',cn:'https://umhub.live/umscn'}},
+mt4live:{partition:SHARED,titles:{en:'MT4-LIVE',cn:'MT4-LIVE'},urls:{en:'https://umhub.live/mt4webtraderen',cn:'https://umhub.live/mt4webtradercn'}},
+mt5demo:{partition:SHARED,titles:{en:'MT5-DEMO',cn:'MT5-DEMO'},urls:{en:'https://umhub.live/mt5webdemoen',cn:'https://umhub.live/mt5webdemocn'}},
+mt5live:{partition:SHARED,titles:{en:'MT5-LIVE',cn:'MT5-LIVE'},urls:{en:'https://umhub.live/mt5webliveen',cn:'https://umhub.live/mt5weblivecn'}},
+markets:{partition:SHARED,titles:{en:'Markets',cn:'市场行情'},urls:{en:'https://umhub.live/marketsummaryen',cn:'https://umhub.live/marketsummarycn'}},
+calendar:{partition:SHARED,titles:{en:'Calendar',cn:'财经日历'},urls:{en:'https://www.mql5.com/en/quotes/currencies/forex-matrix',cn:'https://umhub.live/calendarcn'}},
+notional:{partition:SHARED,titles:{en:'Notional Value',cn:'名义价值'},urls:{en:'https://umhub.live/notionalvaluecal',cn:'https://umhub.live/notionalvaluecal'}},
+discord:{partition:SHARED,titles:{en:'Discord',cn:'Discord'},urls:{en:'https://umhub.live/umdiscord',cn:'https://umhub.live/umdiscord'}},
+fb:{partition:SHARED,titles:{en:'Facebook',cn:'Facebook'},urls:{en:'https://umhub.live/umfben',cn:'https://umhub.live/umfbcn'}},
+ig:{partition:SHARED,titles:{en:'Instagram',cn:'Instagram'},urls:{en:'https://umhub.live/umig',cn:'https://umhub.live/umigcn'}},
+linkedin:{partition:SHARED,titles:{en:'LinkedIn',cn:'LinkedIn'},urls:{en:'https://umhub.live/umlinkedin',cn:'https://umhub.live/umlinkedin'}},
+tiktok:{partition:SHARED,titles:{en:'TikTok',cn:'TikTok'},urls:{en:'https://umhub.live/umtiktok',cn:'https://umhub.live/umtiktok'}},
+twitter:{partition:SHARED,titles:{en:'X',cn:'X'},urls:{en:'https://umhub.live/umx',cn:'https://umhub.live/umx'}},
+weixin:{partition:SHARED,titles:{en:'WeChat',cn:'微信'},urls:{en:'https://umhub.live/umweixin',cn:'https://umhub.live/umweixin'}},
+yt:{partition:SHARED,titles:{en:'YouTube',cn:'YouTube'},urls:{en:'https://umhub.live/umyt',cn:'https://umhub.live/umyt'}},
+appapk:{partition:SHARED,titles:{en:'UMAPP (APK)',cn:'UMAPP (APK)'},urls:{en:'https://umhub.live/appapk',cn:'https://umhub.live/appapk'}},
+appgoogleplay:{partition:SHARED,titles:{en:'UMAPP (Google Play)',cn:'UMAPP (Google Play)'},urls:{en:'https://umhub.live/appgp',cn:'https://umhub.live/appgp'}},
+appios:{partition:SHARED,titles:{en:'UMAPP (iOS)',cn:'UMAPP (iOS)'},urls:{en:'https://umhub.live/appios',cn:'https://umhub.live/appios'}},
+mt4apk:{partition:SHARED,titles:{en:'MT4 (APK)',cn:'MT4 (APK)'},url:'https://umhub.live/mt4apk'},
+mt4googleplay:{partition:SHARED,titles:{en:'MT4 (Google Play)',cn:'MT4 (Google Play)'},url:'https://umhub.live/mt4android'},
+mt4ios:{partition:SHARED,titles:{en:'MT4 (iOS)',cn:'MT4 (iOS)'},url:'https://umhub.live/mt4ios'},
+mt4mac:{partition:SHARED,titles:{en:'MT4 (macOS)',cn:'MT4 (macOS)'},url:'https://umhub.live/mt4macos'},
+mt4win:{partition:SHARED,titles:{en:'MT4 (Windows)',cn:'MT4 (Windows)'},url:'https://umhub.live/mt4win'},
+mt5apk:{partition:SHARED,titles:{en:'MT5 (APK)',cn:'MT5 (APK)'},url:'https://umhub.live/mt5apk'},
+mt5googleplay:{partition:SHARED,titles:{en:'MT5 (Google Play)',cn:'MT5 (Google Play)'},url:'https://umhub.live/mt5android'},
+mt5ios:{partition:SHARED,titles:{en:'MT5 (iOS)',cn:'MT5 (iOS)'},url:'https://umhub.live/mt5ios'},
+mt5mac:{partition:SHARED,titles:{en:'MT5 (macOS)',cn:'MT5 (macOS)'},url:'https://umhub.live/mt5macos'},
+mt5win:{partition:SHARED,titles:{en:'MT5 (Windows)',cn:'MT5 (Windows)'},url:'https://umhub.live/mt5win'},
+vantage:{partition:SHARED,titles:{en:'Vantage',cn:'Vantage'},urls:{en:'https://umhub.live/vantageen',cn:'https://umhub.live/vantageen'}}
+};
+const FORCE_WHITE_TABS=['specifications','legal','update','announcement','news','analysis','ib','cpa'];const container=document.getElementById('container');const cpSplash=document.getElementById('cp-splash');function showCPSplash(){if(cpSplash)cpSplash.classList.add('show');}
+function hideCPSplash(){if(cpSplash)cpSplash.classList.remove('show');}
+const created=new Map();let currentTab=null
+function getTabUrl(tabId){const conf=TABS[tabId];if(!conf)return'';const urls=conf.urls||{};return urls[currentLang]||urls.en||''}
+function updateTitle(tabId){const el=document.getElementById("pageTitle");if(!el)return;const conf=TABS[tabId];if(!conf||!conf.titles){el.textContent="";return}
+el.textContent=currentLang==="en"?conf.titles.en:conf.titles.cn||conf.titles.en}
+function applyLanguageText(){document.querySelectorAll('.submenu button[data-label-en]').forEach(btn=>{const en=btn.dataset.labelEn;const zh=btn.dataset.labelZh||en;btn.textContent=currentLang==='en'?en:zh});document.querySelectorAll('.main-btn[data-tip-en]').forEach(btn=>{const en=btn.dataset.tipEn;const zh=btn.dataset.tipZh||en;btn.setAttribute('data-tip',currentLang==='en'?en:zh)})}
+function setLanguage(lang){if(lang===currentLang)return;currentLang=lang;applyLanguageText();created.forEach((wv,id)=>{const url=getTabUrl(id);if(url)wv.src=url});if(currentTab)updateTitle(currentTab);}
+function createWebview(tabId){const conf=TABS[tabId];if(!conf)return null;const partition=conf.partition;const userAgent=conf.userAgent;const url=getTabUrl(tabId)
+const wv = document.createElement('webview');
+wv.partition   = partition;
+wv.allowpopups = 'false';
+wv.preload     = window.electronAPI.webviewPreloadPath;
+if (userAgent) wv.setAttribute('useragent', userAgent);
+wv.__ready = true;
+const ready = () => { if (!wv.__ready){ wv.__ready = true; if (currentTab === tabId) finishHandover(tabId); } };
+wv.addEventListener('dom-ready',ready,{once:true});
+wv.addEventListener('did-stop-loading',ready,{once:true});
+wv.addEventListener('did-fail-load',ready,{once:true});
+wv.addEventListener('new-window', e => { e.preventDefault(); wv.loadURL(e.url); });
+const HIDE_NAV_URLS=['/promotions','/company-news','/announcement/other/','/announcement/dividend/','/announcement/product-updates/','/announcement/product-updates/','/announcement/cfd-rollover/','/announcement/trading-hours/','/announcement/maintenance/'];
+wv.addEventListener('did-navigate', e=>{
+const match = HIDE_NAV_URLS.some(p => e.url.includes(p));
+if(match){
+wv.executeJavaScript(`
+(function(){
+const hideEls=['.inner.header_menu_content','.top_banner','.page_banner_contnet'];
+hideEls.forEach(sel=>{
+const el=document.querySelector(sel);
+if(el) el.style.display='none';
+});
+})();
+`).catch(()=>{});
+}
+});
+if (tabId === 'cp') {showCPSplash();
+const hideOnce=()=>setTimeout(hideCPSplash,3000);
+wv.addEventListener('dom-ready',hideOnce,{once:true});
+wv.addEventListener('did-fail-load',hideOnce,{once:true});
+}
+container.appendChild(wv);
+created.set(tabId, wv);
+wv.src = url;
+return wv;
+}
+const DEFAULT_ZOOM={vantage:0.8,crm:0.8,umsocial:0.8,register:0.9,demo:0.9,legal:0.9,analysis:0.9,specifications:0.8,news:0.9,leaderboard:0.8,promotion:0.8,cp:1.0,ultima:1.0,pammmgr:0.8,pamminv:0.8,ticket:0.8,mt4demo:0.9,mt5demo:1.0,mt4live:1.0,mt5live:1.0,announcement:0.9,faq:0.8,hwm:1.1,ppf:1.1,};
+const zoomState=new Map();
+function getZoomFor(tabId){return zoomState.has(tabId)?zoomState.get(tabId):(DEFAULT_ZOOM[tabId]??1.0);}
+function setZoomFor(tabId,v){zoomState.set(tabId,v);}
+function applyZoom(tabId){
+const wv=created.get(tabId);
+if(!wv)return;
+const runZoom = () => {
+wv.executeJavaScript(`document.documentElement.style.zoom=${getZoomFor(tabId)};`)
+.catch(() => {}); 
+};
+if (wv.__ready) {
+runZoom();
+} else {
+wv.addEventListener('dom-ready', runZoom, { once: true });
+}
+}
+function finishHandover(tabId){
+const wv=created.get(tabId);
+if(!wv)return;
+created.forEach((el,id)=>{el.classList.toggle('visible',id===tabId);});
+applyZoom(tabId);
+if(typeof updateBackState==='function')updateBackState();
+}
+function switchTab(tabId){if(currentTab===tabId)return;currentTab=tabId;document.querySelectorAll('.submenu button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tabId));document.querySelectorAll('.dropdown').forEach(dd=>{const mainBtn=dd.querySelector('.nav-icon-btn');if(!mainBtn)return;let isGroupActive=!1;dd.querySelectorAll('.submenu button[data-tab]').forEach(b=>{if(b.dataset.tab===tabId)isGroupActive=!0});const directTab=mainBtn.dataset.directTab;if(directTab&&directTab===tabId)isGroupActive=!0;mainBtn.classList.toggle('active-main',isGroupActive)})
+const wv=created.get(tabId)||createWebview(tabId);
+if(wv&&wv.__ready)finishHandover(tabId);
+updateTitle(tabId);
+}
+const navEl=document.getElementById('nav');navEl.addEventListener('click',(e)=>{const item=e.target.closest('.submenu button[data-tab]');if(!item)return;switchTab(item.dataset.tab);closeAllSubmenus();e.stopPropagation()});document.addEventListener('DOMContentLoaded',()=>{applyLanguageText();switchTab('cp')});function refreshCurrent(){if(!currentTab)return;const wv=created.get(currentTab);if(wv)wv.reload();}
+window.refreshCurrent=refreshCurrent;window.addEventListener('keydown',(e)=>{if(e.key==='F5'||(e.ctrlKey&&(e.key==='r'||e.key==='R'))){e.preventDefault();refreshCurrent()}})
+window.electronAPI.onScreenshotCaptured((dataUrl) => {
+if (!noteDrawer.classList.contains('open')) {
+toggleNote();
+}
+const img = document.createElement('img');
+img.src = dataUrl;    
+noteArea.appendChild(img);
+noteArea.appendChild(document.createElement('div'));
+noteArea.scrollTop = noteArea.scrollHeight;
+triggerSave();
+});
+const noteDrawer = document.getElementById('note-drawer');
+const noteArea = document.getElementById('trading-note');
+function toggleNote() {
+noteDrawer.classList.toggle('open');
+if (noteDrawer.classList.contains('open')) noteArea.focus();
+}
+noteArea.addEventListener('click', (e) => {
+if (e.target.tagName === 'IMG') e.target.classList.toggle('expanded');
+});
+const triggerSave = () => {
+window.electronAPI.saveNote(noteArea.innerHTML);
+}
+noteArea.addEventListener('paste', (e) => {
+const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+let containsImage = false;
+for (let i = 0; i < items.length; i++) {
+if (items[i].type.indexOf("image") !== -1) {
+containsImage = true;
+e.preventDefault();
+const blob = items[i].getAsFile();
+const reader = new FileReader();
+reader.onload = (event) => {
+const img = document.createElement('img');
+img.src = event.target.result;
+noteArea.appendChild(img);
+triggerSave();
+};
+reader.readAsDataURL(blob);
+}
+}
+if (!containsImage) setTimeout(triggerSave, 100);
+});
+noteArea.addEventListener('input', triggerSave);
+noteArea.addEventListener('blur', triggerSave); 
+noteArea.addEventListener('keyup', triggerSave);
+window.addEventListener('DOMContentLoaded', async () => {
+try {
+const saved = await window.electronAPI.loadNote();
+if(saved) noteArea.innerHTML = saved;
+} catch(e) { console.error("Note load error", e); }
+});
+</script>
+
+<script>
+const DROPDOWN_SELECTOR='.dropdown';function closeAllSubmenus(){document.querySelectorAll('.submenu.open').forEach(m=>{m.classList.remove('open')})}
+function positionSubmenu(mainBtn,menu){const rect=mainBtn.getBoundingClientRect();const gap=8;const left=rect.right+gap;let top=rect.top+rect.height/2-20;if(top<60)top=44;const maxTop=window.innerHeight-220;if(top>maxTop)top=maxTop;menu.style.left=left+'px';menu.style.top=top+'px'}
+navEl.addEventListener('click',e=>{const main=e.target.closest('.main-btn');if(!main)return;const directTab=main.dataset.directTab||null;const dropdown=main.closest(DROPDOWN_SELECTOR);const menu=dropdown?dropdown.querySelector('.submenu'):null;const hasMenu=menu&&menu.querySelector('button[data-tab]');const isOpen=hasMenu&&menu.classList.contains('open');closeAllSubmenus();if(directTab&&!hasMenu){switchTab(directTab);return}
+if(hasMenu){if(!isOpen){positionSubmenu(main,menu);menu.classList.add('open')}
+e.stopPropagation()}});document.addEventListener('click',e=>{if(!navEl.contains(e.target))closeAllSubmenus();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllSubmenus();})
+</script>
+
+<script>
+const backBtn=document.getElementById('backBtn');function getCurrentWV(){return currentTab?created.get(currentTab):null}
+function updateBackState(){const wv=getCurrentWV();if(!wv){backBtn.disabled=!0;return}
+wv.canGoBack().then(can=>backBtn.disabled=!can).catch(()=>backBtn.disabled=!0)}
+backBtn.addEventListener('click',()=>{const wv=getCurrentWV();if(wv)wv.goBack();});window.addEventListener('keydown',e=>{if((e.altKey&&e.key==='ArrowLeft')||(e.metaKey&&e.shiftKey&&e.key==='[')){const wv=getCurrentWV();if(wv&&!backBtn.disabled){e.preventDefault();wv.goBack()}}});['dom-ready','did-stop-loading','did-fail-load','did-navigate','did-navigate-in-page'].forEach(ev=>{document.addEventListener(ev,updateBackState,!0)})
+</script>
+
+<script>
+window.electronAPI.onDeeplink((url)=>{const params=new URL(url).searchParams;const code=params.get('code');if(!code)return;switchTab('cp');const wv=created.get('cp');if(!wv)return;const js=`
+(function(){
+const el=document.querySelector('#referred');
+if(el){
+el.value=${JSON.stringify(''+"${code}")};
+el.dispatchEvent(new Event('input',{bubbles:true}));
+el.dispatchEvent(new Event('change',{bubbles:true}));
+}})();
+`;wv.executeJavaScript(js).catch(()=>{})})
+</script>
+
+<script>
+function changeZoom(d){if(!currentTab)return;const now=getZoomFor(currentTab);const next=Math.min(2.0,Math.max(0.5,now+d));setZoomFor(currentTab,next);applyZoom(currentTab)}
+function zoomIn(){changeZoom(0.1)}
+function zoomOut(){changeZoom(-0.1)}
+</script>
+
+<script>
+const langToggle=document.getElementById('langToggle');if(langToggle){langToggle.addEventListener('click',()=>{const nextLang=(currentLang==='en')?'cn':'en';setLanguage(nextLang)})}
+</script>
+
+<script>
+(function(){const nav=document.getElementById('nav');nav.addEventListener('click',e=>{const btn=e.target.closest('.dropbtn');if(!btn)return;const wrap=btn.closest('.dropdown');const menu=wrap.querySelector('.submenu');const isOpen=menu&&menu.classList.contains('open');nav.querySelectorAll('.submenu.open').forEach(m=>m.classList.remove('open'));nav.querySelectorAll('.dropbtn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'));if(menu&&!isOpen){menu.classList.add('open');btn.setAttribute('aria-expanded','true')}
+e.stopPropagation()});nav.addEventListener('click',e=>{const item=e.target.closest('.submenu button[data-tab]');if(!item)return;nav.querySelectorAll('.submenu.open').forEach(m=>m.classList.remove('open'));nav.querySelectorAll('.dropbtn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'))});document.addEventListener('click',()=>{nav.querySelectorAll('.submenu.open').forEach(m=>m.classList.remove('open'));nav.querySelectorAll('.dropbtn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'))});document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.querySelectorAll('.submenu.open').forEach(m=>m.classList.remove('open'));nav.querySelectorAll('.dropbtn[aria-expanded="true"]').forEach(b=>b.setAttribute('aria-expanded','false'))}})})()
+</script>
+
+<script>
+function formatTime(){const now=new Date();const pad=n=>String(n).padStart(2,'0');const yyyy=now.getFullYear();const mm=pad(now.getMonth()+1);const dd=pad(now.getDate());const hh=pad(now.getHours());const mi=pad(now.getMinutes());const ss=pad(now.getSeconds());const tzMin=-now.getTimezoneOffset();const sign=tzMin>=0?"+":"-";const abs=Math.abs(tzMin);const tzh=pad(Math.floor(abs/60));const tzm=pad(abs%60);return `${yyyy}.${mm}.${dd} ${hh}:${mi}:${ss} (GMT${sign}${tzh}:${tzm})`}
+function detectOS(){
+const ua=navigator.userAgent;
+if(/Windows NT 10/.test(ua)) return "Windows 10";
+if(/Windows NT 11/.test(ua)) return "Windows 11";
+if(/Windows NT/.test(ua)) return "Windows (unknown version)";
+if(/Mac OS X/.test(ua)) return "macOS";
+if(/iPhone|iPad/.test(ua)) return "iOS";
+if(/Android/.test(ua)) return "Android";
+if(/Linux/.test(ua)) return "Linux";
+return "Unknown OS";
+}
+async function detectHardware(){
+if(navigator.userAgentData){
+try{const data=await navigator.userAgentData.getHighEntropyValues(["architecture"]);
+const arch=(data.architecture||"").toLowerCase();
+if(arch.includes("arm")) return "Apple Silicon (ARM64)";
+if(arch.includes("x86")) return "Intel";
+}catch(e){}}
+const ua=navigator.userAgent.toLowerCase();
+if(/arm64|aarch64/.test(ua)) return "Apple Silicon (ARM64)";
+if(/intel|x86_64|x86/.test(ua)) return "Intel";
+return "Unknown Hardware";
+}
+async function sendMail(){
+const time=formatTime();
+const osPretty=detectOS();
+const hwPretty=await detectHardware();
+const lang=navigator.language;
+const ua=navigator.userAgent;
+const msg = "Describe your feedback (required) : " + "%0D%0A%0D%0A%0D%0A--- Account Information (DO NOT include any sensitive information such as your password or credit card numbers) ---%0D%0A%0D%0A" + "UID : %0D%0A" + "MT4/5 ID : %0D%0A" + "Email : %0D%0A" + "Screenshot : %0D%0A" + "%0D%0A%0D%0A%0D%0A%0D%0A%0D%0A--- Automatic Message ---%0D%0A" + "Time : " + encodeURIComponent(time) + "%0D%0A" + "Language : " + encodeURIComponent(lang) + "%0D%0A" + "Hardware : " + encodeURIComponent(hwPretty) + "%0D%0A" + "Operating System : " + encodeURIComponent(osPretty) + "%0D%0A" + "User Agent : " + encodeURIComponent(ua) + "%0D%0A";
+location.href = "mailto:info@ultimamarkets.com" + "?subject=" + encodeURIComponent("UltimaHUB Feedback") + "&body=" + msg;}
+</script>
+
+<script>
+document.getElementById("nav").addEventListener("click",e=>{const tabBtn=e.target.closest("[data-tab]");const mainDirect=e.target.closest("[data-direct-tab]");if(tabBtn){updateTitle(tabBtn.dataset.tab)}else if(mainDirect){updateTitle(mainDirect.dataset.directTab)}})
+</script>
+
+<script>
+if (typeof TABS !== 'undefined') {
+TABS['rss_viewer'] = {
+partition: 'persist:ultimahub-session', 
+titles: { en: 'News Reader', cn: '新闻阅读器' }, 
+urls: { en: 'about:blank', cn: 'about:blank' }
+};
+}
+const RSS_CONFIG = {
+en: { 
+title: 'Market News',
+feeds: [
+{name:'Forex', urls:['https://www.dailyforex.com/rss/forexnews.xml']},
+{name:'Crypto', urls:['https://www.fxstreet.com/rss/crypto']},
+{name:'Stocks', urls:['https://www.fxstreet.com/rss/stocks']},
+{name:'Articles', urls:['https://www.dailyforex.com/rss/forexarticles.xml']},
+{name:'Fundamental', urls:['https://www.dailyforex.com/rss/fundamentalanalysis.xml']},
+{name:'Technical', urls:['https://www.dailyforex.com/rss/technicalanalysis.xml']}
+]
+},
+cn: { 
+title: '市场动态', 
+feeds: [
+{name:'综合新闻', urls:['https://cn.investing.com/rss/forex.rss']}
+]
+}
+};
+const rssBtn = document.getElementById('rssBtn');
+const rssPopup = document.getElementById('rssPopup');
+const rssContent = document.getElementById('rssContent');
+const rssLoading = document.getElementById('rssLoading');
+const rssTitle = document.getElementById('rssTitle');
+const rssTabsContainer = document.getElementById('rssTabs');
+let currentCategory = 0;
+let hideTimeout;
+function formatDateToYYYYMMDD(date) {
+const year = date.getFullYear();
+const month = String(date.getMonth() + 1).padStart(2, '0');
+const day = String(date.getDate()).padStart(2, '0');
+const hours = String(date.getHours()).padStart(2, '0');
+const minutes = String(date.getMinutes()).padStart(2, '0');
+return `${year}.${month}.${day} ${hours}:${minutes}`;
+}
+function openInternalLink(url) {
+switchTab('rss_viewer');
+const wv = created.get('rss_viewer');
+if (wv) {
+wv.loadURL(url);
+} else {
+setTimeout(() => {
+const newWv = created.get('rss_viewer');
+if(newWv) newWv.src = url;
+}, 100);
+}
+rssPopup.classList.remove('show');
+}
+async function loadRSS() {
+rssLoading.style.display = 'block';
+rssContent.innerHTML = '';
+const config = RSS_CONFIG[currentLang] || RSS_CONFIG.en;
+if (currentCategory >= config.feeds.length) currentCategory = 0;
+const category = config.feeds[currentCategory];
+const feedPromises = category.urls.map(url => window.electronAPI.fetchRSS(url));
+try {
+const results = await Promise.all(feedPromises);
+let allItems = [];
+results.forEach(result => {
+if(result.success) {
+const parser = new DOMParser();
+const xml = parser.parseFromString(result.data, "text/xml");
+const items = xml.querySelectorAll("item");
+items.forEach(item => {
+const title = item.querySelector("title")?.textContent || "No Title";
+const link = item.querySelector("link")?.textContent || "#";
+const dateStr = item.querySelector("pubDate")?.textContent || "";
+const pubDate = new Date(dateStr);
+if (!isNaN(pubDate)) allItems.push({ title, link, date: pubDate });
+});
+}
+});
+allItems.sort((a, b) => b.date - a.date);
+let html = allItems.slice(0, 25).map(item => `
+<div class="rss-item">
+<a href="#" onclick="openInternalLink('${item.link}'); return false;">${item.title}</a>
+<div class="rss-date">${formatDateToYYYYMMDD(item.date)}</div>
+</div>
+`).join('');
+rssContent.innerHTML = html || '<div style="padding:15px; font-size:12px;">No news available.</div>';
+} catch(e) {
+rssContent.innerHTML = '<div style="padding:15px; color:red; font-size:12px;">Failed to load feeds.</div>';
+} finally {
+rssLoading.style.display = 'none';
+}
+}
+function renderTabs() {
+if (!rssTabsContainer) return;
+rssTabsContainer.innerHTML = '';
+const config = RSS_CONFIG[currentLang] || RSS_CONFIG.en;
+config.feeds.forEach((feed, index) => {
+const tab = document.createElement('div');
+tab.className = `rss-tab ${index === currentCategory ? 'active' : ''}`;
+tab.textContent = feed.name;
+tab.onclick = (e) => {
+e.stopPropagation();
+currentCategory = index;
+renderTabs();
+loadRSS();
+};
+rssTabsContainer.appendChild(tab);
+});
+}
+const _originalSetLanguage = window.setLanguage; 
+window.setLanguage = function(lang) {
+if(_originalSetLanguage) _originalSetLanguage(lang);
+else currentLang = lang; 
+const config = RSS_CONFIG[lang] || RSS_CONFIG.en;
+if(rssTitle) rssTitle.textContent = config.title;
+currentCategory = 0;
+renderTabs(); 
+loadRSS(); 
+};
+const showRSS = () => {
+clearTimeout(hideTimeout); 
+rssPopup.classList.add('show');
+renderTabs();
+if (rssContent.children.length === 0) loadRSS();
+};
+const hideRSS = () => {
+hideTimeout = setTimeout(() => { rssPopup.classList.remove('show'); }, 400); 
+};
+rssBtn.addEventListener('mouseenter', showRSS);
+rssBtn.addEventListener('mouseleave', hideRSS);
+rssPopup.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+rssPopup.addEventListener('mouseleave', hideRSS);
+document.addEventListener('click', (e) => {
+if (!rssPopup.contains(e.target) && e.target !== rssBtn) {
+rssPopup.classList.remove('show');
+}
+});
+</script>
+
+<script>
+window.electronAPI.getVersion();
+window.electronAPI.onVersionReceived((arg) => {
+const display = document.getElementById('version-display');
+if (display) {
+display.innerText = 'v' + arg.version;
+}
+});
+</script>
+
+<script async type="text/javascript" data-type="quotes-widget" src="https://c.mql5.com/js/widgets/quotes/widget.js?v=3">{"type":"ticker","filter":["EURUSD","XAUUSD","GBPUSD","AUDUSD","USDCAD","USDCHF","NZDUSD","USDHKD"],"width":"100%","height":50,"id":"quotesWidgetTicker","fw":"html"}
+</script>
+
+<script>
+const notification = document.getElementById('update-notification');
+const message = document.getElementById('update-message');
+const progressBar = document.getElementById('update-progress-bar');
+const progressFill = document.getElementById('update-progress-fill');
+const restartBtn = document.getElementById('restart-btn');
+window.electronAPI.onUpdateAvailable(() => {
+notification.style.display = 'block';
+message.innerText = 'Downloading update...';
+progressBar.style.display = 'block';
+});
+window.electronAPI.onDownloadProgress((percent) => {
+notification.style.display = 'block';
+progressBar.style.display = 'block';
+progressFill.style.width = percent + '%';
+message.innerText = `Downloading: ${percent}%`;
+});
+window.electronAPI.onUpdateDownloaded(() => {
+notification.style.display = 'block';
+message.innerText = 'Update ready.';
+progressBar.style.display = 'none';
+restartBtn.style.display = 'block';
+});
+</script>
+</body>
+</html>
